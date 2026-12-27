@@ -1,123 +1,54 @@
-<!doctype html>
-<html lang="it">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#172b25">
-<link rel="manifest" href="manifest.webmanifest">
-<title>Allenamento – Schede A/B/C</title>
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#18372d"><link rel="manifest" href="manifest.webmanifest"><title>Allenamento</title>
 <style>
-:root{--bg:#f4f6f2;--ink:#172b25;--muted:#66756e;--card:#fff;--accent:#2f7658;--line:#e2e8e2;--soft:#e8f1eb}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{background:var(--ink);color:#fff;padding:22px 18px 18px;border-radius:0 0 24px 24px}
-header .eyebrow{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;opacity:.72}
-h1{font-size:27px;margin:6px 0 5px}header p{margin:0;color:#d4e0d8;font-size:14px}
-main{max-width:760px;margin:auto;padding:16px 14px 100px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 16px}
-.tab{border:1px solid var(--line);border-radius:13px;padding:12px 8px;background:#fff;color:var(--ink);font-weight:700}
-.tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-h2{font-size:20px;margin:0 0 5px}h3{font-size:16px;margin:0 0 5px}
-.muted{color:var(--muted);font-size:13px;line-height:1.45}
-.pill{background:var(--soft);color:var(--accent);font-weight:700;border-radius:99px;padding:6px 10px;font-size:12px;white-space:nowrap}
-.exercise{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;margin:10px 0}
-.ex-top{display:flex;gap:12px;align-items:center}
-.art{width:74px;height:74px;flex:none;border-radius:13px;background:linear-gradient(145deg,#e7f0e9,#f7f8f5);display:grid;place-items:center;font-size:34px}
-.ex-info{flex:1;min-width:0}.dose{font-size:13px;font-weight:700;color:var(--accent);margin-top:5px}
-.ex-detail{font-size:13px;color:var(--muted);line-height:1.45;margin:10px 0}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-button,.linkbtn{border:0;border-radius:11px;padding:10px 13px;background:var(--soft);color:var(--ink);font-weight:700;font-size:13px;text-decoration:none;cursor:pointer}
-button.primary{background:var(--accent);color:white}
-button.done{background:#dceee2;color:#1c603d}
-.progress{height:8px;background:#e8ede8;border-radius:9px;overflow:hidden;margin:12px 0 5px}.bar{height:100%;background:var(--accent);width:0}
-.big{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
-.timer{text-align:center}.timer-controls{display:flex;justify-content:center;gap:8px;margin-top:8px}
-input[type=number]{width:66px;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:16px}
-.weekgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:12px}
-.week{border-radius:8px;background:#edf1ed;text-align:center;padding:9px 2px;font-size:12px;color:var(--muted)}
-.week.current{background:var(--ink);color:white}.week.past{background:#dceee2;color:#1c603d}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:rgba(244,246,242,.96);backdrop-filter:blur(12px);padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;justify-content:center}
-.bottom button{width:min(720px,100%);padding:14px}
-.smallnote{font-size:12px;color:var(--muted);line-height:1.45}
-.hidden{display:none}
-</style>
-</head>
-<body>
-<header><div class="eyebrow">Il tuo programma · 8 settimane</div><h1>Allenamento</h1><p>Forza, tono e supporto alla preparazione in bici.</p></header>
-<main>
-<section class="panel">
- <div class="row"><div><h2>Il tuo percorso</h2><div class="muted">3 sedute a settimana · 5–7 min di riscaldamento</div></div><span class="pill" id="weekLabel">Settimana 1/8</span></div>
- <div class="progress"><div class="bar" id="weekBar"></div></div>
- <div class="weekgrid" id="weeks"></div>
- <p class="smallnote">Schema consigliato: lunedì A, mercoledì B, venerdì C; sabato e domenica bici o recupero. Nelle settimane 1–2 fai 2 serie per esercizio; dalle settimane 3–4 usa le serie indicate. Nelle settimane 5–6 aumenta gradualmente le ripetizioni o aggiungi una lieve resistenza; dalla 7ª aumenta la difficoltà solo se la tecnica resta pulita.</p>
-</section>
-<div class="tabs">
- <button class="tab active" data-tab="A">A · Gambe</button><button class="tab" data-tab="B">B · Parte alta</button><button class="tab" data-tab="C">C · Total body</button>
-</div>
-<section id="workout"></section>
-<section class="panel timer">
- <div class="muted">TIMER RECUPERO</div><div class="big" id="clock">01:00</div>
- <div class="timer-controls"><button id="minus">−15 s</button><button class="primary" id="start">Avvia</button><button id="reset">Reset</button><button id="plus">+15 s</button></div>
- <p class="smallnote">Recupera 60–90 secondi tra le serie; fino a 120 secondi dopo gli esercizi più impegnativi.</p>
-</section>
-<section class="panel">
- <div class="row"><div><h2>Le tue sedute</h2><div class="muted">I completamenti restano salvati su questo dispositivo.</div></div><span class="pill" id="count">0 completate</span></div>
- <div class="actions" style="margin-top:12px"><button id="logA">Segna A completata</button><button id="logB">Segna B completata</button><button id="logC">Segna C completata</button></div>
- <p class="smallnote" id="history" style="margin-top:12px">Ancora nessuna seduta registrata.</p>
-</section>
-<p class="smallnote">Le figure sono simboli orientativi; apri il video dimostrativo per vedere il movimento. Interrompi l'esercizio se avverti dolore o capogiri. Mantieni un'esecuzione controllata e adatta le ripetizioni alla tua condizione.</p>
-</main>
-<div class="bottom"><button class="primary" id="installHelp">Aggiungi alla schermata Home</button></div>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f1;color:#19352b;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}header{background:#18372d;color:white;padding:22px 18px;border-radius:0 0 24px 24px}h1{margin:5px 0;font-size:28px}h2{font-size:21px;margin:0 0 8px}h3{font-size:18px;margin:0 0 5px}main{max-width:680px;margin:auto;padding:14px 14px 36px}.panel,.ex{background:white;border:1px solid #dce5dc;border-radius:18px;padding:14px;margin:12px 0}.muted{color:#566a60;font-size:14px;line-height:1.45}.tabs,.weeks,.actions,.poses{display:flex;gap:8px;align-items:center}.tabs button{flex:1}.weeks{flex-wrap:wrap;margin:10px 0}.weeks button{flex:1;min-width:32px;padding:9px 5px}.actions{flex-wrap:wrap;margin-top:10px}button,a{font:inherit;font-weight:600;border:0;border-radius:11px;padding:10px 12px;background:#e6efe7;color:#19352b;cursor:pointer;text-decoration:none;font-size:14px}button.active,.primary{background:#286c50;color:white}button:disabled{opacity:.55}.poses{justify-content:space-around;background:#f2f6f1;border-radius:12px;margin:12px 0 6px;padding:8px}.pose{width:43%;text-align:center;font-size:12px;color:#52675a}.pose svg{width:100%;height:100px;display:block}.dose{color:#286c50;font-weight:700;font-size:14px}.sets{display:flex;gap:6px;flex-wrap:wrap}.sets button{min-width:42px}.bar{height:8px;border-radius:10px;background:#e4ece4;overflow:hidden;margin:10px 0}.bar div{height:100%;background:#286c50}.timer{position:sticky;bottom:0;background:#18372d;color:white;padding:12px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -3px 12px #0002;z-index:3}.timer .actions{margin:0;justify-content:center}.timer .time{font-size:26px;font-variant-numeric:tabular-nums;font-weight:bold}.timer button{padding:9px}.note{font-size:12px;color:#53675d}input,select{font:inherit;border:1px solid #b8cbbd;border-radius:8px;padding:7px;max-width:100%;background:white;color:#19352b}label{font-size:14px}.history{font-size:14px;line-height:1.6}
+</style></head><body><header><small>PROGRAMMA · 8 SETTIMANE</small><h1>Allenamento</h1><div>Forza e preparazione per la bici</div></header><main>
+<section class="panel"><h2>Settimana</h2><div class="muted">Seleziona la settimana del programma.</div><div class="weeks" id="weeks"></div><div class="muted" id="weekinfo"></div></section>
+<div class="tabs" id="tabs"></div><section id="work"></section>
+<section class="panel"><h2>Storico</h2><div class="muted">Le sedute sono salvate su questo dispositivo.</div><div id="history" class="history"></div></section>
+<p class="note">Le figure sono schemi orientativi, non sostituiscono il video. Riscaldati 5–7 minuti. Mantieni il controllo, respira e interrompi se senti dolore o capogiri. Evita di aumentare la difficoltà se sei affaticato dalla bici.</p></main>
+<div class="timer"><div class="actions"><span class="time" id="clock">01:15</span><button id="start" class="primary">Avvia</button><button id="minus">−15 s</button><button id="plus">+15 s</button><button id="reset">Reset</button></div></div>
 <script>
-const data={
-A:{title:"Gambe e core",desc:"Forza di base per la pedalata e stabilità del tronco.",items:[
-["Squat","3 × 15","🏋️","Piedi circa alla larghezza delle spalle. Scendi portando il bacino indietro e risali spingendo il pavimento.","squat"],
-["Affondi indietro","3 × 10 per gamba","🚶","Fai un passo indietro, piega entrambe le ginocchia e torna in piedi. Alterna le gambe.","reverse lunge exercise"],
-["Ponte glutei","3 × 15","🌉","Da supino, piedi a terra. Solleva il bacino contraendo i glutei, senza inarcare la schiena.","glute bridge exercise"],
-["Sollevamenti polpacci","3 × 20","🦶","In piedi, sali sulle punte lentamente e scendi con controllo. Usa un appoggio se serve.","standing calf raise"],
-["Wall sit","2 × 30–40 sec","🧱","Schiena al muro, scendi in posizione seduta. Mantieni le ginocchia in linea con i piedi.","wall sit exercise"],
-["Plank","3 × 25–40 sec","🧘","Avambracci a terra, corpo in linea. Contrai addome e glutei senza lasciare cadere il bacino.","forearm plank"],
-["Dead bug","2 × 10 per lato","🐞","Da supino con braccia e gambe sollevate, allunga lentamente braccio e gamba opposti mantenendo la zona lombare stabile.","dead bug exercise"]
-]},
-B:{title:"Parte superiore e core",desc:"Forza generale, postura e stabilità per il ciclismo.",items:[
-["Push-up","3 × 8–12","🤸","Mani poco più larghe delle spalle. Mantieni il corpo allineato; se necessario appoggia le ginocchia.","push up exercise"],
-["Rematore con elastico","3 × 12–15","🪢","Fissa l'elastico in sicurezza. Tira i gomiti indietro avvicinando le scapole.","resistance band row"],
-["Pike push-up","2 × 8–10","🙆","Forma una V rovesciata con il bacino alto. Piega i gomiti portando la testa verso il pavimento.","pike push up"],
-["Superman","3 × 12","🦸","A pancia in giù, solleva leggermente braccia e gambe. Evita movimenti bruschi e iperestensione.","superman exercise"],
-["Curl bicipiti con elastico","2 × 12","💪","Piedi sull'elastico, gomiti vicini al busto. Fletti le braccia senza oscillare.","resistance band biceps curl"],
-["Plank laterale","2 × 20–30 sec per lato","📐","In appoggio su avambraccio, solleva il bacino e mantieni il corpo in linea.","side plank"],
-["Bird dog","2 × 10 per lato","🐕","A quattro appoggi, allunga braccio e gamba opposti. Bacino fermo, movimento lento.","bird dog exercise"]
-]},
-C:{title:"Total body",desc:"Una seduta completa che integra gambe, spinta e core.",items:[
-["Step-up","3 × 10 per gamba","🪜","Sali su un gradino stabile spingendo con la gamba sopra; scendi lentamente. Altezza moderata.","step up exercise"],
-["Squat","3 × 15","🏋️","Piedi alla larghezza delle spalle. Scendi in modo controllato e risali senza perdere l'allineamento.","squat"],
-["Mountain climber lento","3 × 20 totali","⛰️","In posizione plank, porta un ginocchio alla volta verso il petto senza far ruotare il bacino.","slow mountain climber"],
-["Affondi alternati","2 × 10 per gamba","🚶","Alterna un passo in avanti per volta. Scendi solo fin dove mantieni equilibrio e controllo.","alternating lunges"],
-["Push-up","2 × 8–12","🤸","Mantieni il corpo allineato. Riduci la difficoltà appoggiando le ginocchia se serve.","push up exercise"],
-["Ponte glutei","2 × 15","🌉","Solleva il bacino contraendo i glutei, poi scendi lentamente.","glute bridge exercise"],
-["Plank","2 × 30 sec","🧘","Addome attivo e schiena neutra. Respira regolarmente durante la tenuta.","forearm plank"]
-]}};
-let active="A",remaining=60,interval=null;
-const $=id=>document.getElementById(id);
-function render(){
- const w=data[active];$("workout").innerHTML=`<div class="panel"><div class="row"><div><h2>Scheda ${active} · ${w.title}</h2><div class="muted">${w.desc}</div></div><span class="pill">${w.items.length} esercizi</span></div></div>`+
- w.items.map((e,i)=>`<article class="exercise"><div class="ex-top"><div class="art">${e[2]}</div><div class="ex-info"><h3>${i+1}. ${e[0]}</h3><div class="dose">${e[1]}</div></div></div><p class="ex-detail">${e[3]}</p><div class="actions"><a class="linkbtn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e[4]+' tutorial') }">▶ Video dimostrativo</a><button onclick="this.classList.toggle('done');this.textContent=this.classList.contains('done')?'✓ Serie segnate':'Segna esercizio'">Segna esercizio</button><button onclick="setTimer(75)">Recupero 75 s</button></div></article>`).join("");
- document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===active));
-}
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{active=b.dataset.tab;render()}));
-function setTimer(n){remaining=n;updateClock()}
-function updateClock(){$("clock").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0")}
-$("start").onclick=()=>{if(interval){clearInterval(interval);interval=null;$("start").textContent="Riprendi";return} $("start").textContent="Pausa";interval=setInterval(()=>{remaining--;updateClock();if(remaining<=0){clearInterval(interval);interval=null;$("start").textContent="Avvia";if(navigator.vibrate)navigator.vibrate([200,100,200]);}},1000)};
-$("reset").onclick=()=>{clearInterval(interval);interval=null;remaining=60;updateClock();$("start").textContent="Avvia"};
-$("minus").onclick=()=>{remaining=Math.max(0,remaining-15);updateClock()};
-$("plus").onclick=()=>{remaining+=15;updateClock()};
-function getLog(){try{return JSON.parse(localStorage.getItem("workoutLog")||"[]")}catch(e){return []}}
-function refreshLog(){let log=getLog();$("count").textContent=log.length+" completate";$("history").textContent=log.length?log.slice(-8).reverse().map(x=>x.date+" · Scheda "+x.sheet).join("  |  "):"Ancora nessuna seduta registrata."}
-["A","B","C"].forEach(s=>$("log"+s).onclick=()=>{let log=getLog();log.push({sheet:s,date:new Date().toLocaleDateString("it-IT")});localStorage.setItem("workoutLog",JSON.stringify(log));refreshLog()});
-function renderWeeks(){let log=getLog();let weeks=Array.from({length:8},(_,i)=>`<div class="week ${i===0?'current':''}">S${i+1}</div>`).join("");$("weeks").innerHTML=weeks;$("weekBar").style.width="12.5%"}
-$("installHelp").onclick=()=>alert("Su iPhone: apri questa pagina in Safari, tocca Condividi (quadrato con freccia verso l'alto), poi “Aggiungi alla schermata Home”.");
-render();renderWeeks();refreshLog();updateClock();
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
-</script>
-</body></html>
+// Figure: coordinate di testa, spalle, bacino, gomiti, mani, ginocchia e piedi.
+const poses={
+ stand:[[50,13],[50,29],[50,53],[37,42],[34,55],[63,42],[66,55],[42,72],[40,91],[58,72],[60,91]],
+ squat:[[44,22],[46,38],[31,60],[59,42],[75,41],[57,46],[72,45],[57,64],[58,91],[49,68],[49,91]],
+ lunge:[[48,13],[48,29],[48,53],[37,42],[36,55],[60,42],[61,55],[67,66],[67,91],[29,72],[17,91]],
+ bridge0:[[13,76],[29,79],[53,82],[34,86],[46,87],[35,78],[46,82],[70,62],[82,90],[72,65],[89,90]],
+ bridge1:[[13,76],[29,78],[53,53],[35,84],[48,87],[36,76],[48,82],[71,57],[82,90],[74,59],[89,90]],
+ calf:[[50,10],[50,26],[50,50],[37,40],[34,53],[63,40],[66,53],[42,69],[40,86],[58,69],[60,86]],
+ wall:[[42,15],[42,31],[42,55],[50,45],[60,54],[51,42],[63,50],[68,55],[68,91],[73,56],[73,91]],
+ plank:[[14,56],[29,61],[54,67],[30,86],[46,88],[34,84],[48,88],[72,72],[91,87],[73,74],[93,88]],
+ push:[[15,48],[29,57],[54,65],[32,75],[32,90],[36,75],[37,90],[73,73],[91,88],[75,74],[93,88]],
+ pushlow:[[15,68],[29,73],[54,77],[41,82],[32,90],[43,82],[36,90],[73,82],[91,88],[75,83],[93,88]],
+ dead0:[[14,77],[29,79],[52,82],[28,59],[27,39],[35,59],[35,39],[58,57],[80,57],[62,58],[83,58]],
+ dead1:[[14,77],[29,79],[52,82],[18,61],[6,48],[35,59],[35,39],[73,80],[92,87],[62,58],[83,58]],
+ pike:[[17,67],[30,61],[55,27],[33,77],[32,91],[38,77],[38,91],[69,57],[82,90],[74,58],[89,90]],
+ super0:[[12,74],[28,78],[53,82],[16,80],[4,83],[17,75],[5,78],[72,84],[92,85],[72,79],[93,81]],
+ super1:[[12,65],[28,71],[53,80],[17,66],[4,61],[18,62],[5,57],[72,70],[92,64],[72,65],[93,59]],
+ curl:[[50,13],[50,29],[50,53],[37,42],[36,56],[63,42],[64,56],[42,72],[40,91],[58,72],[60,91]],
+ curl1:[[50,13],[50,29],[50,53],[37,42],[32,28],[63,42],[68,28],[42,72],[40,91],[58,72],[60,91]],
+ side:[[15,40],[30,48],[54,62],[29,83],[45,87],[39,31],[45,16],[73,73],[91,88],[75,75],[94,89]],
+ bird0:[[16,35],[30,44],[55,48],[29,66],[29,89],[36,65],[36,89],[58,70],[77,88],[64,70],[82,88]],
+ bird1:[[12,35],[28,44],[55,48],[17,42],[4,40],[34,65],[34,89],[73,47],[93,45],[64,70],[82,88]],
+ row0:[[50,13],[50,29],[50,53],[37,39],[25,43],[63,39],[75,43],[42,72],[40,91],[58,72],[60,91]],
+ row1:[[50,13],[50,29],[50,53],[33,38],[43,40],[67,38],[57,40],[42,72],[40,91],[58,72],[60,91]],
+ step:[[45,12],[45,28],[45,51],[34,41],[30,52],[56,41],[61,52],[62,54],[62,72],[35,72],[31,91]],
+ climb:[[15,48],[29,57],[54,65],[32,75],[32,90],[36,75],[37,90],[48,76],[61,88],[75,73],[93,88]]};
+const E={squat:['Squat','3 × 15','stand','squat','Piedi alla larghezza delle spalle, bacino indietro e ginocchia in linea.','bodyweight squat'],lunge:['Affondi indietro','3 × 10 per gamba','stand','lunge','Passo indietro, piega entrambe le ginocchia e torna in piedi.','reverse lunge'],bridge:['Ponte glutei','3 × 15','bridge0','bridge1','Solleva il bacino contraendo i glutei senza inarcare la schiena.','glute bridge'],calf:['Polpacci','3 × 20','stand','calf','Sali sulle punte lentamente e scendi con controllo.','standing calf raise'],wall:['Wall sit','2 × 30–40 sec','stand','wall','Schiena al muro, mantieni la posizione seduta.','wall sit'],plank:['Plank','3 × 25–40 sec','plank','plank','Avambracci a terra, corpo in linea e respiro regolare.','forearm plank'],dead:['Dead bug','2 × 10 per lato','dead0','dead1','Allunga braccio e gamba opposti senza inarcare la zona lombare.','dead bug'],push:['Push-up','3 × 8–12','push','pushlow','Piega i gomiti e risali mantenendo il corpo allineato.','push up'],row:['Rematore con elastico','3 × 12–15','row0','row1','Tira i gomiti indietro. Fissa l’elastico in modo sicuro.','resistance band row'],pike:['Pike push-up','2 × 8–10','pike','pike','Bacino alto, piega i gomiti portando la testa verso il pavimento.','pike push up'],super:['Superman','3 × 12','super0','super1','A pancia in giù, solleva leggermente braccia e gambe.','superman exercise'],curl:['Curl con elastico','2 × 12','curl','curl1','Piedi sull’elastico, gomiti vicini al busto.','resistance band biceps curl'],side:['Plank laterale','2 × 20–30 sec per lato','side','side','Appoggia l’avambraccio e mantieni il bacino sollevato.','side plank'],bird:['Bird dog','2 × 10 per lato','bird0','bird1','Allunga braccio e gamba opposti, senza ruotare il bacino.','bird dog'],step:['Step-up','3 × 10 per gamba','stand','step','Sali su un gradino stabile e scendi lentamente.','step up exercise'],climb:['Mountain climber lento','3 × 20 totali','push','climb','Porta un ginocchio alla volta verso il petto.','slow mountain climber'],forward:['Affondi alternati','2 × 10 per gamba','stand','lunge','Alterna le gambe, mantenendo il busto stabile.','alternating forward lunges']};
+const plans={A:['Gambe e core',['squat','lunge','bridge','calf','wall','plank','dead']],B:['Parte superiore e core',['push','row','pike','super','curl','side','bird']],C:['Total body',['step','squat','climb','forward','push','bridge','plank']]};
+const $=id=>document.getElementById(id);let state;try{state=JSON.parse(localStorage.getItem('workoutV2'))||{}}catch(e){state={}}state={week:1,sets:{},log:[],...state};let active='A',remaining=75,deadline=0,interval=null;
+function save(){try{localStorage.setItem('workoutV2',JSON.stringify(state))}catch(e){alert('Salvataggio non disponibile in questo browser.')}}
+function figure(p,kind){let a=poses[p];const line=(i,j,c='#286c50',w=5)=>`<line x1="${a[i][0]}" y1="${a[i][1]}" x2="${a[j][0]}" y2="${a[j][1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;let extra=kind==='wall'?'<path d="M38 5V94" stroke="#9cae9f" stroke-width="3"/>':kind==='step'?'<path d="M53 74H76V94" fill="none" stroke="#9cae9f" stroke-width="4"/>':'';return `<svg viewBox="0 0 100 100" role="img" aria-label="Schema della posizione"><path d="M3 94H97" stroke="#aab9ac" stroke-width="2"/>${extra}${[[1,3],[3,4],[1,5],[5,6],[2,7],[7,8],[2,9],[9,10]].map(([i,j])=>line(i,j,'#7c9a89',4)).join('')}${line(1,2,'#286c50',8)}<circle cx="${a[0][0]}" cy="${a[0][1]}" r="8" fill="#286c50"/></svg>`}
+function render(){let w=state.week;$("weeks").innerHTML=Array.from({length:8},(_,i)=>`<button class="${w===i+1?'active':''}" onclick="week(${i+1})">${i+1}</button>`).join('');$('weekinfo').textContent=w<=2?'Fase iniziale: 2 serie per esercizio.':w<=4?'Consolida le serie indicate.':w<=6?'Aumenta gradualmente le ripetizioni se la tecnica è buona.':'Aumenta la difficoltà solo se mantieni un buon controllo.';
+$('tabs').innerHTML=Object.keys(plans).map(k=>`<button class="${active===k?'active':''}" onclick="tab('${k}')">Scheda ${k}</button>`).join('');let list=plans[active][1];let total=0,done=0;let cards=list.map((key,i)=>{let [name,dose,p0,p1,desc,video]=E[key];let n=w<=2?2:Number(dose[0]);let id=`${w}-${active}-${i}`;let checked=state.sets[id]||[];total+=n;done+=checked.filter(Boolean).length;return `<article class="ex"><h3>${i+1}. ${name}</h3><div class="dose">${w<=2?dose.replace(/^\d/,'2'):dose}</div><div class="poses"><div class="pose">${figure(p0,key)}Inizio</div><div class="pose">${figure(p1,key)}${p0===p1?'Tenuta':'Movimento'}</div></div><p class="muted">${desc}</p><div class="sets">${Array.from({length:n},(_,j)=>`<button class="${checked[j]?'active':''}" onclick="setDone('${id}',${j})">${checked[j]?'✓ ':''}S${j+1}</button>`).join('')}</div><div class="actions"><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(video+' tutorial')}">▶ Cerca video</a><button onclick="timer(75)">Recupero 75 s</button></div></article>`}).join('');$('work').innerHTML=`<section class="panel"><h2>${plans[active][0]}</h2><div class="muted">${done} / ${total} serie completate</div><div class="bar"><div style="width:${100*done/total}%"></div></div></section>${cards}<div class="actions"><button class="primary" onclick="finish()">Registra seduta ${active}</button><button onclick="clearSets()">Azzera serie</button></div>`;
+$('history').innerHTML=state.log.length?state.log.slice().reverse().map(x=>`<div>${x.date} · Settimana ${x.week} · Scheda ${x.sheet}</div>`).join(''):'Nessuna seduta registrata.'}
+function week(n){state.week=n;save();render()}function tab(k){active=k;render()}function setDone(id,j){let a=state.sets[id]||[];a[j]=!a[j];state.sets[id]=a;save();render();if(a[j])timer(75)}
+function finish(){if(!confirm('Registrare la seduta '+active+' della settimana '+state.week+'?'))return;state.log.push({date:new Date().toLocaleDateString('it-IT'),week:state.week,sheet:active});save();render()}
+function clearSets(){if(!confirm('Azzerare le serie di questa scheda e settimana?'))return;plans[active][1].forEach((_,i)=>delete state.sets[`${state.week}-${active}-${i}`]);save();render()}
+function clock(){let n=Math.max(0,remaining);$('clock').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function pause(){clearInterval(interval);interval=null;$('start').textContent='Avvia'}function tick(){remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));clock();if(!remaining){pause();$('start').textContent='Ripeti';if(navigator.vibrate)navigator.vibrate(200)}}
+function run(){if(!remaining)remaining=75;deadline=Date.now()+remaining*1000;$('start').textContent='Pausa';interval=setInterval(tick,200);clock()}
+function timer(n){pause();remaining=n;run()}
+$('start').onclick=()=>{if(interval){tick();pause();$('start').textContent='Riprendi'}else run()};$('reset').onclick=()=>{pause();remaining=75;clock()};function adjust(n){let running=!!interval;if(running)tick();pause();remaining=Math.max(0,remaining+n);clock();if(running&&remaining)run()}
+$('minus').onclick=()=>adjust(-15);$('plus').onclick=()=>adjust(15);document.addEventListener('visibilitychange',()=>{if(interval)tick()});render();clock();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
