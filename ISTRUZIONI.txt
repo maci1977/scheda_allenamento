@@ -1,0 +1,15 @@
+ALLENAMENTO – APP WEB PER IPHONE
+
+Questa è una prima versione della web app. Contiene:
+- Schede A, B e C con esercizi, serie, ripetizioni e note tecniche
+- collegamenti a ricerche video YouTube per ogni esercizio
+- timer recupero regolabile
+- registro sedute salvato sul dispositivo
+- progressione indicativa di 8 settimane
+
+Per installarla su iPhone:
+1. Pubblica i file index.html, manifest.webmanifest e sw.js su un hosting HTTPS.
+2. Apri l'indirizzo in Safari su iPhone.
+3. Tocca Condividi > Aggiungi alla schermata Home.
+
+Nota: il pulsante “Aggiungi alla schermata Home” mostra le istruzioni; non installa da solo il sito. Il registro viene salvato nel browser/dispositivo.

@@ -1,0 +1,10 @@
+{
+  "name": "Allenamento – Schede A/B/C",
+  "short_name": "Allenamento",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6f2",
+  "theme_color": "#172b25",
+  "lang": "it",
+  "icons": []
+}

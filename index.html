@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172b25">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Allenamento – Schede A/B/C</title>
+<style>
+:root{--bg:#f4f6f2;--ink:#172b25;--muted:#66756e;--card:#fff;--accent:#2f7658;--line:#e2e8e2;--soft:#e8f1eb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--ink);color:#fff;padding:22px 18px 18px;border-radius:0 0 24px 24px}
+header .eyebrow{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;opacity:.72}
+h1{font-size:27px;margin:6px 0 5px}header p{margin:0;color:#d4e0d8;font-size:14px}
+main{max-width:760px;margin:auto;padding:16px 14px 100px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 16px}
+.tab{border:1px solid var(--line);border-radius:13px;padding:12px 8px;background:#fff;color:var(--ink);font-weight:700}
+.tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h2{font-size:20px;margin:0 0 5px}h3{font-size:16px;margin:0 0 5px}
+.muted{color:var(--muted);font-size:13px;line-height:1.45}
+.pill{background:var(--soft);color:var(--accent);font-weight:700;border-radius:99px;padding:6px 10px;font-size:12px;white-space:nowrap}
+.exercise{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;margin:10px 0}
+.ex-top{display:flex;gap:12px;align-items:center}
+.art{width:74px;height:74px;flex:none;border-radius:13px;background:linear-gradient(145deg,#e7f0e9,#f7f8f5);display:grid;place-items:center;font-size:34px}
+.ex-info{flex:1;min-width:0}.dose{font-size:13px;font-weight:700;color:var(--accent);margin-top:5px}
+.ex-detail{font-size:13px;color:var(--muted);line-height:1.45;margin:10px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.linkbtn{border:0;border-radius:11px;padding:10px 13px;background:var(--soft);color:var(--ink);font-weight:700;font-size:13px;text-decoration:none;cursor:pointer}
+button.primary{background:var(--accent);color:white}
+button.done{background:#dceee2;color:#1c603d}
+.progress{height:8px;background:#e8ede8;border-radius:9px;overflow:hidden;margin:12px 0 5px}.bar{height:100%;background:var(--accent);width:0}
+.big{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.timer{text-align:center}.timer-controls{display:flex;justify-content:center;gap:8px;margin-top:8px}
+input[type=number]{width:66px;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:16px}
+.weekgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:12px}
+.week{border-radius:8px;background:#edf1ed;text-align:center;padding:9px 2px;font-size:12px;color:var(--muted)}
+.week.current{background:var(--ink);color:white}.week.past{background:#dceee2;color:#1c603d}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:rgba(244,246,242,.96);backdrop-filter:blur(12px);padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;justify-content:center}
+.bottom button{width:min(720px,100%);padding:14px}
+.smallnote{font-size:12px;color:var(--muted);line-height:1.45}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">Il tuo programma · 8 settimane</div><h1>Allenamento</h1><p>Forza, tono e supporto alla preparazione in bici.</p></header>
+<main>
+<section class="panel">
+ <div class="row"><div><h2>Il tuo percorso</h2><div class="muted">3 sedute a settimana · 5–7 min di riscaldamento</div></div><span class="pill" id="weekLabel">Settimana 1/8</span></div>
+ <div class="progress"><div class="bar" id="weekBar"></div></div>
+ <div class="weekgrid" id="weeks"></div>
+ <p class="smallnote">Schema consigliato: lunedì A, mercoledì B, venerdì C; sabato e domenica bici o recupero. Nelle settimane 1–2 fai 2 serie per esercizio; dalle settimane 3–4 usa le serie indicate. Nelle settimane 5–6 aumenta gradualmente le ripetizioni o aggiungi una lieve resistenza; dalla 7ª aumenta la difficoltà solo se la tecnica resta pulita.</p>
+</section>
+<div class="tabs">
+ <button class="tab active" data-tab="A">A · Gambe</button><button class="tab" data-tab="B">B · Parte alta</button><button class="tab" data-tab="C">C · Total body</button>
+</div>
+<section id="workout"></section>
+<section class="panel timer">
+ <div class="muted">TIMER RECUPERO</div><div class="big" id="clock">01:00</div>
+ <div class="timer-controls"><button id="minus">−15 s</button><button class="primary" id="start">Avvia</button><button id="reset">Reset</button><button id="plus">+15 s</button></div>
+ <p class="smallnote">Recupera 60–90 secondi tra le serie; fino a 120 secondi dopo gli esercizi più impegnativi.</p>
+</section>
+<section class="panel">
+ <div class="row"><div><h2>Le tue sedute</h2><div class="muted">I completamenti restano salvati su questo dispositivo.</div></div><span class="pill" id="count">0 completate</span></div>
+ <div class="actions" style="margin-top:12px"><button id="logA">Segna A completata</button><button id="logB">Segna B completata</button><button id="logC">Segna C completata</button></div>
+ <p class="smallnote" id="history" style="margin-top:12px">Ancora nessuna seduta registrata.</p>
+</section>
+<p class="smallnote">Le figure sono simboli orientativi; apri il video dimostrativo per vedere il movimento. Interrompi l'esercizio se avverti dolore o capogiri. Mantieni un'esecuzione controllata e adatta le ripetizioni alla tua condizione.</p>
+</main>
+<div class="bottom"><button class="primary" id="installHelp">Aggiungi alla schermata Home</button></div>
+<script>
+const data={
+A:{title:"Gambe e core",desc:"Forza di base per la pedalata e stabilità del tronco.",items:[
+["Squat","3 × 15","🏋️","Piedi circa alla larghezza delle spalle. Scendi portando il bacino indietro e risali spingendo il pavimento.","squat"],
+["Affondi indietro","3 × 10 per gamba","🚶","Fai un passo indietro, piega entrambe le ginocchia e torna in piedi. Alterna le gambe.","reverse lunge exercise"],
+["Ponte glutei","3 × 15","🌉","Da supino, piedi a terra. Solleva il bacino contraendo i glutei, senza inarcare la schiena.","glute bridge exercise"],
+["Sollevamenti polpacci","3 × 20","🦶","In piedi, sali sulle punte lentamente e scendi con controllo. Usa un appoggio se serve.","standing calf raise"],
+["Wall sit","2 × 30–40 sec","🧱","Schiena al muro, scendi in posizione seduta. Mantieni le ginocchia in linea con i piedi.","wall sit exercise"],
+["Plank","3 × 25–40 sec","🧘","Avambracci a terra, corpo in linea. Contrai addome e glutei senza lasciare cadere il bacino.","forearm plank"],
+["Dead bug","2 × 10 per lato","🐞","Da supino con braccia e gambe sollevate, allunga lentamente braccio e gamba opposti mantenendo la zona lombare stabile.","dead bug exercise"]
+]},
+B:{title:"Parte superiore e core",desc:"Forza generale, postura e stabilità per il ciclismo.",items:[
+["Push-up","3 × 8–12","🤸","Mani poco più larghe delle spalle. Mantieni il corpo allineato; se necessario appoggia le ginocchia.","push up exercise"],
+["Rematore con elastico","3 × 12–15","🪢","Fissa l'elastico in sicurezza. Tira i gomiti indietro avvicinando le scapole.","resistance band row"],
+["Pike push-up","2 × 8–10","🙆","Forma una V rovesciata con il bacino alto. Piega i gomiti portando la testa verso il pavimento.","pike push up"],
+["Superman","3 × 12","🦸","A pancia in giù, solleva leggermente braccia e gambe. Evita movimenti bruschi e iperestensione.","superman exercise"],
+["Curl bicipiti con elastico","2 × 12","💪","Piedi sull'elastico, gomiti vicini al busto. Fletti le braccia senza oscillare.","resistance band biceps curl"],
+["Plank laterale","2 × 20–30 sec per lato","📐","In appoggio su avambraccio, solleva il bacino e mantieni il corpo in linea.","side plank"],
+["Bird dog","2 × 10 per lato","🐕","A quattro appoggi, allunga braccio e gamba opposti. Bacino fermo, movimento lento.","bird dog exercise"]
+]},
+C:{title:"Total body",desc:"Una seduta completa che integra gambe, spinta e core.",items:[
+["Step-up","3 × 10 per gamba","🪜","Sali su un gradino stabile spingendo con la gamba sopra; scendi lentamente. Altezza moderata.","step up exercise"],
+["Squat","3 × 15","🏋️","Piedi alla larghezza delle spalle. Scendi in modo controllato e risali senza perdere l'allineamento.","squat"],
+["Mountain climber lento","3 × 20 totali","⛰️","In posizione plank, porta un ginocchio alla volta verso il petto senza far ruotare il bacino.","slow mountain climber"],
+["Affondi alternati","2 × 10 per gamba","🚶","Alterna un passo in avanti per volta. Scendi solo fin dove mantieni equilibrio e controllo.","alternating lunges"],
+["Push-up","2 × 8–12","🤸","Mantieni il corpo allineato. Riduci la difficoltà appoggiando le ginocchia se serve.","push up exercise"],
+["Ponte glutei","2 × 15","🌉","Solleva il bacino contraendo i glutei, poi scendi lentamente.","glute bridge exercise"],
+["Plank","2 × 30 sec","🧘","Addome attivo e schiena neutra. Respira regolarmente durante la tenuta.","forearm plank"]
+]}};
+let active="A",remaining=60,interval=null;
+const $=id=>document.getElementById(id);
+function render(){
+ const w=data[active];$("workout").innerHTML=`<div class="panel"><div class="row"><div><h2>Scheda ${active} · ${w.title}</h2><div class="muted">${w.desc}</div></div><span class="pill">${w.items.length} esercizi</span></div></div>`+
+ w.items.map((e,i)=>`<article class="exercise"><div class="ex-top"><div class="art">${e[2]}</div><div class="ex-info"><h3>${i+1}. ${e[0]}</h3><div class="dose">${e[1]}</div></div></div><p class="ex-detail">${e[3]}</p><div class="actions"><a class="linkbtn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e[4]+' tutorial') }">▶ Video dimostrativo</a><button onclick="this.classList.toggle('done');this.textContent=this.classList.contains('done')?'✓ Serie segnate':'Segna esercizio'">Segna esercizio</button><button onclick="setTimer(75)">Recupero 75 s</button></div></article>`).join("");
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===active));
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{active=b.dataset.tab;render()}));
+function setTimer(n){remaining=n;updateClock()}
+function updateClock(){$("clock").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0")}
+$("start").onclick=()=>{if(interval){clearInterval(interval);interval=null;$("start").textContent="Riprendi";return} $("start").textContent="Pausa";interval=setInterval(()=>{remaining--;updateClock();if(remaining<=0){clearInterval(interval);interval=null;$("start").textContent="Avvia";if(navigator.vibrate)navigator.vibrate([200,100,200]);}},1000)};
+$("reset").onclick=()=>{clearInterval(interval);interval=null;remaining=60;updateClock();$("start").textContent="Avvia"};
+$("minus").onclick=()=>{remaining=Math.max(0,remaining-15);updateClock()};
+$("plus").onclick=()=>{remaining+=15;updateClock()};
+function getLog(){try{return JSON.parse(localStorage.getItem("workoutLog")||"[]")}catch(e){return []}}
+function refreshLog(){let log=getLog();$("count").textContent=log.length+" completate";$("history").textContent=log.length?log.slice(-8).reverse().map(x=>x.date+" · Scheda "+x.sheet).join("  |  "):"Ancora nessuna seduta registrata."}
+["A","B","C"].forEach(s=>$("log"+s).onclick=()=>{let log=getLog();log.push({sheet:s,date:new Date().toLocaleDateString("it-IT")});localStorage.setItem("workoutLog",JSON.stringify(log));refreshLog()});
+function renderWeeks(){let log=getLog();let weeks=Array.from({length:8},(_,i)=>`<div class="week ${i===0?'current':''}">S${i+1}</div>`).join("");$("weeks").innerHTML=weeks;$("weekBar").style.width="12.5%"}
+$("installHelp").onclick=()=>alert("Su iPhone: apri questa pagina in Safari, tocca Condividi (quadrato con freccia verso l'alto), poi “Aggiungi alla schermata Home”.");
+render();renderWeeks();refreshLog();updateClock();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
